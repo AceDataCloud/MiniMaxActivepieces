@@ -1,0 +1,245 @@
+{
+  "logoSha256": "154514d088b3a8d98d1279f6ede93fd5b593a21038f4530ea1bb551a8045ed02",
+  "cases": [
+    {
+      "name": "submit_once",
+      "action": "submit_video",
+      "input": {
+        "prompt": "A small paper boat floats over a quiet pond.",
+        "duration": 15,
+        "ratio": "16:9",
+        "confirmed": true
+      },
+      "route": "/minimax/videos",
+      "request": {
+        "model": "MiniMax-H3",
+        "content": [
+          {
+            "type": "text",
+            "text": "A small paper boat floats over a quiet pond."
+          }
+        ],
+        "resolution": "768P",
+        "duration": 15,
+        "ratio": "16:9",
+        "async": true
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "success": true,
+          "task_id": "minimax-fixture-original",
+          "trace_id": "fixture-submit-trace"
+        }
+      },
+      "expected": {
+        "taskId": "minimax-fixture-original",
+        "traceId": "fixture-submit-trace"
+      },
+      "error": null
+    },
+    {
+      "name": "pending_original",
+      "action": "get_minimax_task",
+      "input": {
+        "taskId": "minimax-fixture-original"
+      },
+      "route": "/minimax/tasks",
+      "request": {
+        "action": "retrieve",
+        "id": "minimax-fixture-original"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "task": {
+            "id": "minimax-fixture-original",
+            "status": "processing",
+            "trace_id": "fixture-lookup-trace",
+            "finished_at": null,
+            "response": {
+              "success": true,
+              "task_id": "minimax-fixture-original",
+              "task": {
+                "id": "synthetic-upstream-id",
+                "content": {
+                  "url": "https://example.com/h3-video.mp4"
+                }
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "taskId": "minimax-fixture-original",
+        "status": "pending",
+        "videoUrl": null,
+        "traceId": "fixture-lookup-trace"
+      },
+      "error": null
+    },
+    {
+      "name": "succeeded_original",
+      "action": "get_minimax_task",
+      "input": {
+        "taskId": "minimax-fixture-original"
+      },
+      "route": "/minimax/tasks",
+      "request": {
+        "action": "retrieve",
+        "id": "minimax-fixture-original"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "task": {
+            "id": "minimax-fixture-original",
+            "status": "success",
+            "trace_id": "fixture-lookup-trace",
+            "finished_at": 12345,
+            "response": "{\"success\": true, \"task_id\": \"minimax-fixture-original\", \"task\": {\"id\": \"synthetic-upstream-id\", \"content\": {\"url\": \"https://example.com/h3-video.mp4\"}}}"
+          }
+        }
+      },
+      "expected": {
+        "taskId": "minimax-fixture-original",
+        "status": "succeeded",
+        "videoUrl": "https://example.com/h3-video.mp4",
+        "traceId": "fixture-lookup-trace"
+      },
+      "error": null
+    },
+    {
+      "name": "failed_task",
+      "action": "get_minimax_task",
+      "input": {
+        "taskId": "minimax-fixture-failed"
+      },
+      "route": "/minimax/tasks",
+      "request": {
+        "action": "retrieve",
+        "id": "minimax-fixture-failed"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "task": {
+            "id": "minimax-fixture-failed",
+            "status": "failed",
+            "trace_id": "fixture-lookup-trace",
+            "finished_at": 12345,
+            "response": {
+              "error": {
+                "message": "fixture job failed"
+              }
+            }
+          }
+        }
+      },
+      "expected": {
+        "taskId": "minimax-fixture-failed",
+        "status": "failed",
+        "videoUrl": null,
+        "traceId": "fixture-lookup-trace"
+      },
+      "error": null
+    },
+    {
+      "name": "mismatched_task",
+      "action": "get_minimax_task",
+      "input": {
+        "taskId": "minimax-fixture-exact"
+      },
+      "route": "/minimax/tasks",
+      "request": {
+        "action": "retrieve",
+        "id": "minimax-fixture-exact"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "task": {
+            "id": "wrong-fixture-task",
+            "status": "success",
+            "trace_id": "fixture-lookup-trace",
+            "finished_at": 12345,
+            "response": {
+              "success": true,
+              "task_id": "minimax-fixture-original",
+              "task": {
+                "id": "synthetic-upstream-id",
+                "content": {
+                  "url": "https://example.com/h3-video.mp4"
+                }
+              }
+            }
+          }
+        }
+      },
+      "expected": null,
+      "error": "requested original task ID"
+    },
+    {
+      "name": "rate_limited_once",
+      "action": "submit_video",
+      "input": {
+        "prompt": "Rate limit fixture.",
+        "duration": 15,
+        "ratio": "16:9",
+        "confirmed": true
+      },
+      "route": "/minimax/videos",
+      "request": {
+        "model": "MiniMax-H3",
+        "content": [
+          {
+            "type": "text",
+            "text": "Rate limit fixture."
+          }
+        ],
+        "resolution": "768P",
+        "duration": 15,
+        "ratio": "16:9",
+        "async": true
+      },
+      "response": {
+        "status": 429,
+        "body": {
+          "error": "fixture rate limit"
+        }
+      },
+      "expected": null,
+      "error": "HTTP 429"
+    },
+    {
+      "name": "invalid_duration",
+      "action": "submit_video",
+      "input": {
+        "prompt": "A small paper boat floats over a quiet pond.",
+        "duration": 16,
+        "ratio": "16:9",
+        "confirmed": true
+      },
+      "route": "/minimax/videos",
+      "request": null,
+      "response": null,
+      "expected": null,
+      "error": "whole duration from 4 to 15"
+    },
+    {
+      "name": "requires_confirmation",
+      "action": "submit_video",
+      "input": {
+        "prompt": "A small paper boat floats over a quiet pond.",
+        "duration": 15,
+        "ratio": "16:9",
+        "confirmed": false
+      },
+      "route": "/minimax/videos",
+      "request": null,
+      "response": null,
+      "expected": null,
+      "error": "Confirm the billable generation"
+    }
+  ]
+}
